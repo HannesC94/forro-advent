@@ -10,8 +10,8 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Alfa+Slab+One&family=Nunito+Sans:wght@400;700;800&display=swap" rel="stylesheet">
 <style>
-/* Layout: das Bild ist der Kalender. 24 bunte Türchen liegen verteilt auf dem Bild,
-   dazwischen bleibt das Bild sichtbar. Auf dem Handy wischt man seitlich durchs Bild. */
+/* Layout: a São-João night over the sertão. Bunting across the top, painted
+   house doors in festa colours, mandacaru cacti on the horizon. */
 :root{
   --night:#16123a; --night2:#2a1d5c; --dusk:#c2410c; --sand:#f6e7c8;
   --ink:#120f2c; --gold:#ffc23d;
@@ -30,51 +30,46 @@ body{
 
 /* ---------- Hintergrund ---------- */
 /* iOS ignoriert background-attachment:fixed -> eigene fixe Ebene */
-.bg{position:fixed;inset:0;z-index:-1;background:var(--night) var(--img) center/cover no-repeat;filter:blur(14px) brightness(.5);transform:scale(1.15)}
+.bg{position:fixed;inset:0;z-index:-1;background:var(--night) var(--img) center 40%/cover no-repeat}
+.bg::after{content:"";position:absolute;inset:0;
+  background:linear-gradient(180deg,rgba(18,15,44,.6) 0%,rgba(18,15,44,.1) 26%,rgba(18,15,44,0) 42%,rgba(18,15,44,.6) 100%)}
 
-.wrap{max-width:1100px;margin:0 auto;
+.wrap{max-width:600px;margin:0 auto;
   padding:calc(env(safe-area-inset-top) + 28px) max(16px,env(safe-area-inset-right)) calc(env(safe-area-inset-bottom) + 32px) max(16px,env(safe-area-inset-left))}
-header{text-align:center;padding-top:2vh;margin-bottom:22px}
+header{text-align:center;padding-top:2vh;margin-bottom:24vh}
 .eyebrow{text-shadow:0 1px 8px rgba(0,0,0,.8);font:800 13px/1 var(--body);letter-spacing:.22em;text-transform:uppercase;color:var(--gold)}
 h1{margin-top:10px;font:400 clamp(40px,13vw,74px)/1 var(--display);letter-spacing:.01em;color:var(--sand);
   text-shadow:0 3px 0 var(--dusk),0 6px 28px rgba(0,0,0,.55)}
 .sub{margin-top:12px;font-size:16px;font-weight:700;text-shadow:0 1px 8px rgba(0,0,0,.8)}
 
-/* ---------- Kalenderbild ---------- */
-.board-wrap{position:relative;border-radius:14px;overflow:hidden;
-  box-shadow:0 0 0 2px rgba(255,194,61,.45),0 12px 36px rgba(0,0,0,.6)}
-.board{overflow-x:auto;overflow-y:hidden;-webkit-overflow-scrolling:touch;overscroll-behavior-x:contain;scrollbar-width:none}
-.board::-webkit-scrollbar{display:none}
-.board:focus-visible{outline:3px solid var(--gold);outline-offset:-3px}
-/* --u = 1 % der Bildbreite, wird per Script gesetzt */
-.pan{--u:8px;position:relative;width:100%;aspect-ratio:1535/1024;background:var(--img) center/cover no-repeat}
-.hint{display:none}
-/* Handy hochkant: Bild höher als breit möglich, also seitlich wischen */
+/* Handy hochkant: das ganze Bild als Foto oben, dahinter eine unscharfe Version */
+.photo{display:none}
 @media (orientation:portrait) and (max-width:760px){
-  .pan{width:auto;height:min(66vh,560px)}
-  .hint{display:block;position:absolute;left:50%;bottom:10px;transform:translateX(-50%);pointer-events:none;
-    padding:6px 12px;border-radius:999px;background:rgba(18,15,44,.8);color:var(--sand);
-    font:800 13px/1 var(--body);letter-spacing:.04em;white-space:nowrap;transition:opacity .4s}
-  .hint.gone{opacity:0}
+  .bg{filter:blur(14px) brightness(.5);transform:scale(1.15)}
+  .bg::after{display:none}
+  header{margin-bottom:20px}
+  .photo{display:block;width:100%;aspect-ratio:1535/1024;margin-top:18px;border-radius:14px;
+    background:var(--img) center/cover no-repeat;box-shadow:0 0 0 2px rgba(255,194,61,.45),0 10px 30px rgba(0,0,0,.55)}
 }
 
 /* ---------- Türchen ---------- */
-.cell{position:absolute;left:var(--x);top:var(--y);width:7.2%;aspect-ratio:1/1.2;transform:translate(-50%,-50%);
-  perspective:800px;border-radius:10px 10px 5px 5px;background:rgba(10,8,30,.82);box-shadow:inset 0 3px 10px rgba(0,0,0,.7)}
-.cell.big{width:9.5%}
+.grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));grid-auto-flow:dense;gap:10px}
+.cell{position:relative;aspect-ratio:1/1.2;perspective:800px;border-radius:12px 12px 6px 6px;
+  background:rgba(10,8,30,.78);box-shadow:inset 0 3px 12px rgba(0,0,0,.7)}
+.cell.big{grid-column:span 2;aspect-ratio:auto}
 .inside{position:absolute;inset:0;display:grid;place-items:center;border-radius:inherit;color:var(--gold);cursor:pointer}
-.inside svg{width:52%;height:auto;filter:drop-shadow(0 0 10px rgba(255,194,61,.65))}
+.inside svg{width:46%;max-width:70px;height:auto;filter:drop-shadow(0 0 10px rgba(255,194,61,.65))}
 .door{position:absolute;inset:0;border:0;padding:0;cursor:pointer;border-radius:inherit;
   transform-origin:left center;transition:transform .9s cubic-bezier(.3,.7,.2,1);
   background:
     linear-gradient(90deg,rgba(0,0,0,.18) 0 4px,transparent 4px calc(100% - 4px),rgba(0,0,0,.18) calc(100% - 4px)),
     repeating-linear-gradient(90deg,transparent 0 22%,rgba(0,0,0,.08) 22% 23%),
     var(--door);
-  box-shadow:inset 0 0 0 2px rgba(255,255,255,.22),0 4px 12px rgba(0,0,0,.55);
-  color:#fff;font:400 calc(var(--u) * 2.6)/1 var(--display);text-shadow:0 2px 0 rgba(0,0,0,.35);
+  box-shadow:inset 0 0 0 3px rgba(255,255,255,.18),0 5px 14px rgba(0,0,0,.4);
+  color:#fff;font:400 clamp(24px,7vw,34px)/1 var(--display);text-shadow:0 2px 0 rgba(0,0,0,.35);
   display:grid;place-items:center}
 /* kleiner Türknauf */
-.door::after{content:"";position:absolute;right:10%;top:55%;width:max(4px,calc(var(--u) * .6));aspect-ratio:1;border-radius:50%;
+.door::after{content:"";position:absolute;right:10px;top:55%;width:7px;height:7px;border-radius:50%;
   background:var(--gold);box-shadow:0 1px 0 rgba(0,0,0,.4)}
 .door:focus-visible{outline:3px solid var(--gold);outline-offset:3px}
 .cell.open .door{transform:rotateY(-110deg);box-shadow:none}
@@ -118,7 +113,7 @@ h1{margin-top:10px;font:400 clamp(40px,13vw,74px)/1 var(--display);letter-spacin
 
 .door,.sheet h2{font-variant-numeric:lining-nums}
 .foot{margin-top:24px;text-align:center;font-size:13px;opacity:.7}
-@media (min-width:640px){.ov{align-items:center}.sheet{border-radius:22px}}
+@media (min-width:640px){.grid{grid-template-columns:repeat(6,minmax(0,1fr))}.ov{align-items:center}.sheet{border-radius:22px}}
 @media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
 </style>
 </head>
@@ -130,13 +125,9 @@ h1{margin-top:10px;font:400 clamp(40px,13vw,74px)/1 var(--display);letter-spacin
     <p class="eyebrow">Advent 2026 · 24 Türchen</p>
     <h1>Forró-Jukebox</h1>
     <p class="sub">Jeden Tag ein Song zum Tanzen.</p>
+    <div class="photo" role="img" aria-label="Forró de Natal: Band und Tanzfläche im Schnee"></div>
   </header>
-  <main class="board-wrap">
-    <div class="board" id="board" tabindex="0" role="region" aria-label="Adventskalender: Forró de Natal, Band und Tanzfläche im Schnee">
-      <div class="pan" id="grid"></div>
-    </div>
-    <span class="hint" id="hint">← Wischen zum Umsehen →</span>
-  </main>
+  <main class="grid" id="grid" aria-label="Adventskalender"></main>
   <p class="foot" id="foot"></p>
 </div>
 
@@ -184,16 +175,8 @@ const SONGS = {
 };
 const YEAR = 2026;
 
-/* Feste, gemischte Anordnung der Türchen; 6, 12, 19 und 24 sind etwas größer.
-   POS: Mitte jedes Türchens in % der Bildbreite und -höhe, in derselben Reihenfolge.
-   Zwischen der ersten und zweiten Reihe bleibt die Bühne mit dem Schild frei. */
+/* Feste, gemischte Anordnung der Türchen; 6, 12, 19 und 24 sind doppelt breit */
 const ORDER = [7,19,3,12,22,5,16,9,1,14,20,10,24,2,17,8,13,6,21,11,4,18,15,23];
-const POS = [
-  [8,16],[24,19],[41,15],[57,18],[74,16],[91,19],
-  [10,49],[26,51],[42,48],[58,51],[75,49],[90,52],
-  [8,68],[23,70],[40,67],[56,69],[72,67],[89,69],
-  [11,87],[27,86],[43,88],[59,86],[75,88],[91,86]
-];
 const COLORS = ["--c1","--c2","--c3","--c4","--c5","--c6"];
 
 const params = new URLSearchParams(location.search);
@@ -225,7 +208,7 @@ const ICONS = [
 
 const grid = document.getElementById("grid");
 grid.innerHTML = ORDER.map((d, i) => `
-  <div class="cell${[6,12,19,24].includes(d)?' big':''}${opened.includes(d)&&unlocked(d)?' open':''}${isToday(d)?' today':''}" data-d="${d}" style="--x:${POS[i][0]}%;--y:${POS[i][1]}%">
+  <div class="cell${[6,12,19,24].includes(d)?' big':''}${opened.includes(d)&&unlocked(d)?' open':''}${isToday(d)?' today':''}" data-d="${d}">
     <div class="inside">${ICONS[d % ICONS.length]}</div>
     <button class="door" type="button" aria-label="Türchen ${d}" style="--door:var(${COLORS[i % COLORS.length]})">${d}</button>
   </div>`).join("");
@@ -276,20 +259,6 @@ document.getElementById("closeLock").addEventListener("click", () => lockOv.clas
 songOv.addEventListener("click", e => { if (e.target === songOv) closeSong(); });
 lockOv.addEventListener("click", e => { if (e.target === lockOv) lockOv.classList.remove("show"); });
 document.addEventListener("keydown", e => { if (e.key === "Escape") { closeSong(); lockOv.classList.remove("show"); } });
-
-/* Türchen-Schrift wächst mit dem Bild */
-const setUnit = () => grid.style.setProperty("--u", grid.clientWidth / 100 + "px");
-setUnit(); if (window.ResizeObserver) new ResizeObserver(setUnit).observe(grid);
-
-/* Handy: Bild in der Mitte beginnen, Hinweis nach dem ersten Wischen ausblenden */
-const board = document.getElementById("board"), hint = document.getElementById("hint");
-const centerBoard = () => { board.scrollLeft = (board.scrollWidth - board.clientWidth) / 2; };
-centerBoard(); addEventListener("load", centerBoard);
-let startX = null;
-board.addEventListener("scroll", () => {
-  if (startX === null) startX = board.scrollLeft;
-  if (Math.abs(board.scrollLeft - startX) > 20) hint.classList.add("gone");
-}, { passive: true });
 
 if (test) document.getElementById("foot").textContent = "Testmodus: alle Türchen offen";
 
